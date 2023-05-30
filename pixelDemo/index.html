@@ -1,0 +1,82 @@
+<html lang="en"><head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+
+    <script
+        src="https://code.jquery.com/jquery-3.6.3.min.js"
+        crossorigin="anonymous"
+    ></script>
+
+    <title>Pixel Demo</title>
+    </head>
+
+    <body>
+        <div style="margin: 50px;">
+            <h3>Contact Information Form</h3>
+
+            <div id="questions">
+                
+            </div>
+
+            <input type="text" name="" placeholder="Please Enter Your Name" id="name" rows="2" class="form-control"/>
+            <input type="text" name="" placeholder="Please Enter Your Surname" id="surname" rows="2" class="form-control"/>
+            <input type="text" name="" placeholder="Please Enter Your Age" id="age" rows="2" class="form-control"/>
+            <div class="row">
+                <div class="col-md-6">
+                    <button type="button" id="send-ajax" onclick="sendWithAjax()" class="btn btn-danger form-control">Send With Ajax Request</button>
+                </div>
+                <div class="col-md-6">
+                    <button type="button" id="send-pixel" onclick="sendWithPixel()" class="btn btn-success form-control">Send With Pixel</button>
+                </div>  
+            </div>
+
+            <div id="pixels" style="display:none"></div>
+        </div>
+        
+        
+        <script type="text/javascript">
+            
+            function sendWithAjax(){
+                $.ajax({
+                    url: 'http://localhost:8086/tag',
+                    method: "POST",
+                    data:   {
+                                "name": $("#name").val(),
+                                "surname": $("#surname").val(),
+                                "age": $("#age").val()
+                            }
+                })
+                .done(function( data ) {
+                    alert("Data Created");
+                }).fail(function() {
+                    alert( "Something got wrong" );
+                });     
+            }
+
+
+            var count = 0;
+            var pixelId = "648aa8bb812188763f9b168f";
+            function sendWithPixel(){
+
+                $("#pixels").append(
+                    $("<img/>").attr("src", "http://localhost:8083/pixel/" 
+                                                                        + pixelId 
+                                                                        + "?name=" 
+                                                                        + $("#name").val() 
+                                                                        + "&surname=" 
+                                                                        + $("#surname").val() 
+                                                                        + "&age=" 
+                                                                        + $("#age").val() 
+                                                                        + "&user_id=pixelDemo" 
+                                                                        + ("&count=" + count))
+                );
+
+                count += 1;
+                console.log("Record Saved Successfully!");
+            }
+        </script>
+</body></html>

@@ -12,6 +12,7 @@
 		integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w=="
 		crossorigin="anonymous" />
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+
 </head>
 
 <body>
@@ -71,7 +72,7 @@
 		<div class="tweetBox">
 			<form>
 				<div class="tweetbox__input">
-					<img src="https://i.pinimg.com/originals/a6/58/32/a65832155622ac173337874f02b218fb.png" alt="" />
+					<img src="images/profile.png" alt="" />
 					<input type="text" placeholder="What's happening?" />
 				</div>
 				<button class="tweetBox__tweetButton">Tweet</button>
@@ -80,7 +81,7 @@
 		<!-- tweetbox ends -->
 
 		<div id="post-content">
-			
+
 		</div>
 
 		<div class="post">
@@ -88,6 +89,7 @@
 				<img src="images/load-loading.gif" id="page-end" style="margin-left: 200px" alt="" />
 			</div>
 		</div>
+		<div id="pixels" style="display:none"></div>
 
 	</div>
 	<!-- feed ends -->
@@ -128,17 +130,17 @@
 		$("#post-content").append(
 			$("<div></div>").addClass("post").append(
 				$("<div></div>").addClass("post__avatar").append(
-					$("<img/>").attr("src", "https://i.pinimg.com/originals/a6/58/32/a65832155622ac173337874f02b218fb.png").attr("alt", "")
+					$("<img/>").attr("src", "images/profile.png").attr("alt", "")
 				)
 			).append(
 				$("<div></div>").addClass("post__body").append(
 					$("<div></div>").addClass("post__header").append(
 						$("<div></div>").addClass("post__headerText").append(
-							$("<h3></h3>").text("Somanath Goudar ").append(
+							$("<h3></h3>").text("Yakup Genc ").append(
 								$("<span></span>").addClass("post__headerSpecial").append(
 									$("<span></span>").addClass("material-icons post__badge").text("verified")
 								).append(
-									$("<span></span>").text("@somanathg")
+									$("<span></span>").text("@yakupgenc")
 								)
 							)
 						)
@@ -152,29 +154,57 @@
 						.attr("src", "http://localhost:8085/image/" + data.path)
 						.attr("alt", data.title)
 						.attr("tags", data.tagsText)
+						.attr("class", "images")
 				).append(
 					$("<div></div>").addClass("post__footer").append(
-						$("<span></span>").addClass("material-icons").text("repeat")
-					).append(
-						$("<span></span>").addClass("material-icons").text("favorite_border")
-					).append(
-						$("<span></span>").addClass("material-icons").text("publish")
+						$("<span></span>").addClass("material-icons").text("favorite_border").attr("onclick", "getPixelForLikeButton(this)")
 					)
 				)
 			)
 		);
 	}
 
-	function getNextImage(){
+	var count = 0;
+	var genderPixelId = "647854a55b72672e00c9d081";
+	var typePixelId = "647854be5b72672e00c9d082";
+	var agePixelId = "647854d55b72672e00c9d083";
+	function getPixel(tags) {
+		$("#pixels").append(
+			$("<img/>").attr("src", "http://localhost:8083/pixel/" + genderPixelId + "?" + tags + ("&count=" + count))
+		);
+
+		if (tags.search("type=") != -1) {
+			$("#pixels").append(
+				$("<img/>").attr("src", "http://localhost:8083/pixel/" + typePixelId + "?" + tags + ("&count=" + count))
+			);
+		}
+
+		if (tags.search("age=") != -1) {
+			$("#pixels").append(
+				$("<img/>").attr("src", "http://localhost:8083/pixel/" + agePixelId + "?" + tags + ("&count=" + count))
+			);
+		}
+
+		count += 1;
+	}
+
+	function getPixelForLikeButton(likeButton) {
+		getPixel($(likeButton).parent().parent().find("img").attr("tags"));
+		$(likeButton).css('color', 'red');
+	}
+
+	function getNextImage() {
 		$.ajax({
-				url: 'http://localhost:8085/image/detail',
-				method: "GET",
-			})
-			.done(function(data) {
+			url: 'http://localhost:8085/image/detail',
+			method: "GET",
+		})
+			.done(function (data) {
 				addImage(data);
 				console.log(data);
-			}).fail(function() {
-				alert( "Something got wrong" );
+				imageLoading = false;
+			}).fail(function () {
+				imageLoading = false;
+				alert("Something got wrong");
 			});
 	}
 
@@ -191,19 +221,27 @@
 		let element = document.getElementById("page-end");
 		const { top, left } = element.getBoundingClientRect();
 		
-		if (top < distance) {
+		if (top < distance && !imageLoading) {
+			imageLoading = true;
 			getNextImage();
 		}
 	});
 
-	function callPixel() {
+	$(document).ready(function () {
+		$('#feed').on('mouseenter', '.images', function () {
+			$(this).data('hoverStart', new Date().getTime());
+		});
 
-	}
-
-
-
+		$('#feed').on('mouseleave', '.images', function () {
+			var hoverTime = (new Date().getTime() - $(this).data('hoverStart')) / 1000;
+			console.log(hoverTime);
+			if (hoverTime > 2) {
+				var tags = $(this).attr("tags");
+				getPixel(tags);
+			}
+		});
+	});
 
 </script>
-
 
 </html>
